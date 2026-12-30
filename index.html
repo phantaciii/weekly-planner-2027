@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>七日 · 周计划</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:32px 5vw 70px;background:#f7f6ef;color:#203e35;font:16px system-ui,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}strong{font-size:21px}small,aside{color:#65776e;font-size:13px}button,input,textarea{font:inherit;color:inherit;border:0;background:transparent;min-width:0}button{cursor:pointer;min-height:44px;border-radius:14px;padding:0 12px}button:hover{background:#edf0df}nav{gap:0}nav button{font-size:22px}#today{font-size:14px;border:1px solid #cdd5c8}
+section{background:#164d40;color:white;border-radius:24px;padding:26px;margin:21px 0;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:0;height:100%;width:42%}h1{font-size:clamp(23px,4vw,36px);margin:7px 0 15px;position:relative;letter-spacing:-1px}#year{color:#d2ebac;letter-spacing:2px;font-size:13px}progress{display:block;width:48%;height:6px;appearance:none;background:#ffffff35;border:none;border-radius:9px;overflow:hidden;margin-top:10px;accent-color:#d5ef91}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#d5ef91}
+main,#strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}article,aside,dialog{background:white;border:1px solid #e3e5da;border-radius:18px;padding:16px;min-height:195px}article.now{border-color:#679883}h3{font-size:16px;margin:0 0 12px;border-bottom:1px solid #ededeb;padding-bottom:13px}h3 small{margin-left:auto}b{background:#eff1e9;border-radius:11px;padding:6px 10px}.now b,.primary,#strip .active{background:#205a48;color:white}.add{color:#537763;width:100%;border:1px dashed #cad7cc;margin-top:10px;font-size:14px}.edit{flex:1;text-align:left;padding:6px 0;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#87938d}input[type=checkbox]{width:21px;height:21px;accent-color:#205a48;cursor:pointer;flex:none}aside{background:#fff1c8;color:#73592b;font-size:16px}textarea{width:100%;resize:vertical;line-height:1.9;background:repeating-linear-gradient(transparent 0 29px,#e9dcae 29px 30.4px)}dialog{width:min(92%,400px);color:inherit;padding:22px}dialog::backdrop{background:#102f2766}form input{display:block;width:100%;border:1px solid #ccd6ca;border-radius:10px;padding:11px;margin:12px 0 20px}#remove{color:#b33}#strip{display:none}#warning{color:#a33}
+
+.week{background:white;text-align:left;padding:15px;border:1px solid #dce3d9;display:grid;gap:8px}
+.week strong{font-size:17px}.week small{font-size:12px}
+.week strong:after{content:'›';float:right;color:#679883}
+.week.now{background:#e0efcc}
+.week progress{width:100%;background:#e7eee8;height:4px;margin:0}
+.week progress::-webkit-progress-value{background:#478467}
+main.detail{grid-template-columns:2fr 1fr}
+button:disabled{opacity:.35}#summary{position:relative}
+@media(max-width:740px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main.detail{grid-template-columns:1fr}section{padding:19px}svg{width:32%;height:68%}.week{padding:12px}nav button{padding:0 8px}header strong{font-size:17px}body{padding-top:16px}}
+</style>
+<header><strong>七日 · 周计划</strong><nav><button id="prev" aria-label="上一周">‹</button><button id="today">全年总览</button><button id="next" aria-label="下一周">›</button></nav></header>
+<section><svg viewBox="0 0 360 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="261" cy="82" r="44" fill="#ffcf74"/><path fill="#80ad86" d="M0 170Q90 45 200 119T360 65V170"/><path fill="#458069" d="M0 170Q90 170 215 110T360 96V170"/><path fill="#acd390" d="M0 170Q100 85 237 141T360 120V170"/><path fill="none" stroke="#fffbd9" stroke-width="3" d="M145 48q10 -2 15 7q4 -10 15 -11M186 31q7 -1 11 5q4 -8 11 -8"/></svg>
+<div id="year"></div><h1></h1><div id="summary"></div><progress max="1" value="0"></progress></section>
+<p id="warning" hidden>浏览器无法保存，当前更改仅在本页有效。</p>
+<main></main>
+<dialog><form><strong id="title"></strong><input id="task" required maxlength="180" placeholder="想完成什么？" aria-label="计划内容"><footer><button type="button" id="remove">删除</button><div><button type="button" id="cancel">取消</button><button class="primary">保存</button></div></footer></form></dialog>
+<script>
+const find=selector=>document.querySelector(selector), modal=find('dialog'), field=find('#task')
+const pad=num=>String(num).padStart(2,'0')
+const key=day=>[day.getFullYear(),pad(day.getMonth()+1),pad(day.getDate())].join('-')
+function shift(day,count){const result=new Date(day);result.setDate(day.getDate()+count);return result}
+const firstDay=new Date(2027,0,4)
+
+let selected=null,data={},position,offset=0
+try{data=JSON.parse(localStorage.getItem('seven.v1')||'{}')}catch{find('#warning').hidden=false}
+function save(){try{localStorage.setItem('seven.v1',JSON.stringify(data))}catch{find('#warning').hidden=false}}
+
+const weeks=Array.from({length:52},(_,index)=>{
+ const start=shift(firstDay,index*7)
+ const id='week'+key(start)
+ data[id]??=Array.from({length:7},(_,day)=>data[key(shift(start,day))]||[]).flat()
+ const label=date=>(date.getMonth()+1)+'月'+date.getDate()+'日'
+ return {start,items:data[id],title:'第 '+pad(index+1)+' 周',range:label(start)+' – '+label(shift(start,6))}
+})
+function edit(index){
+ position=index
+ field.value=index==null?'':weeks[selected].items[index].text
+ find('#title').textContent=weeks[selected].title+(index==null?' · 添加计划':' · 编辑计划')
+ find('#remove').hidden=index==null
+ modal.showModal();field.focus()
+}
+find('#cancel').onclick=()=>modal.close()
+find('#remove').onclick=()=>{if(confirm('删除这条计划？')){weeks[selected].items.splice(position,1);save();modal.close();render()}}
+find('form').onsubmit=event=>{
+ event.preventDefault()
+ const text=field.value.trim()
+ if(!text)return field.focus()
+ const items=weeks[selected].items
+ if(position==null)items.push({text,done:false})
+ else items[position].text=text
+ save();modal.close();render()
+}
+function openWeek(index){
+ if(selected===null)offset=scrollY
+ selected=index
+ render()
+ scrollTo(0,index===null?offset:0)
+}
+const count=items=>items.filter(item=>item.done).length
+function render(){
+ const home=selected===null,week=weeks[selected]
+ const board=find('main')
+ board.replaceChildren()
+ board.className=home?'':'detail'
+ find('#prev').hidden=find('#next').hidden=home
+ find('#prev').disabled=selected===0
+ find('#next').disabled=selected===51
+ const current=weeks.findIndex(entry=>new Date()>=entry.start&&new Date()<shift(entry.start,7))
+ find('#today').textContent=home?(current<0?'进入第 1 周':'进入本周'):'全年总览'
+ find('#today').onclick=()=>openWeek(home?Math.max(current,0):null)
+ find('#year').textContent=home?'2027   /   52 WEEKS':'2027   /   '+week.title
+ find('h1').textContent=home?'2027 周计划':week.range
+ const items=home?weeks.flatMap(entry=>entry.items):week.items
+ const finished=count(items)
+ find('#summary').textContent=(home?'全年':'本周')+'已完成  '+finished+' / '+items.length
+ find('progress').value=finished/(items.length||1)
+ if(home){
+  weeks.forEach((entry,index)=>{
+   const card=document.createElement('button')
+   card.className='week'+(index===current?' now':'')
+   const total=entry.items.length,done=count(entry.items)
+   card.innerHTML='<strong>'+entry.title+(index===current?' · 本周':'')+'</strong><small>'+entry.range+'</small><progress max="'+(total||1)+'" value="'+done+'"></progress><small>'+(total?'已完成 '+done+' / '+total:'暂无计划')+'</small>'
+   card.onclick=()=>openWeek(index)
+   board.append(card)
+  })
+  return
+ }
+ const start=week.start
+ const card=document.createElement('article')
+ card.innerHTML='<h3>本周清单</h3>'
+ items.forEach((item,number)=>{
+ const row=document.createElement('div');row.className='row'
+ row.innerHTML='<input type="checkbox" aria-label="标记完成"><button class="edit"></button>'
+ const check=row.firstChild,button=row.lastChild
+ check.checked=item.done;check.onchange=()=>{item.done=check.checked;save();render()}
+ button.textContent=item.text;button.classList.toggle('done',item.done);button.onclick=()=>edit(number)
+ card.append(row)
+ })
+ const add=document.createElement('button');add.className='add';add.textContent='＋ 添加计划';add.onclick=()=>edit()
+ card.append(add);board.append(card)
+
+ const note=document.createElement('aside'),noteKey='memo'+key(start)
+ note.innerHTML='<strong>本周便签</strong><textarea rows="3" aria-label="本周便签" placeholder="记下这周最重要的事…"></textarea>'
+ note.lastChild.value=data[noteKey]||''
+ note.lastChild.oninput=event=>{data[noteKey]=event.target.value;save()}
+ board.append(note)
+}
+
+find('#prev').onclick=()=>openWeek(selected-1)
+find('#next').onclick=()=>openWeek(selected+1)
+render()
+</script></html>
