@@ -30,7 +30,8 @@ const firstDay=new Date(2027,0,4)
 
 let selected=null,data={},position,offset=0
 try{data=JSON.parse(localStorage.getItem('seven.v1')||'{}')}catch{find('#warning').hidden=false}
-function save(){try{localStorage.setItem('seven.v1',JSON.stringify(data))}catch{find('#warning').hidden=false}}
+let saveCloud
+function save(){try{if(saveCloud)return saveCloud();localStorage.setItem('seven.v1',JSON.stringify(data))}catch{find('#warning').hidden=false}}
 
 const weeks=Array.from({length:52},(_,index)=>{
  const start=shift(firstDay,index*7)
@@ -116,4 +117,142 @@ function render(){
 find('#prev').onclick=()=>openWeek(selected-1)
 find('#next').onclick=()=>openWeek(selected+1)
 render()
-</script></html>
+</script>
+<dialog id="account">
+<strong>同步周计划</strong>
+<p id="status" role="status"></p>
+<form id="login">
+<input type="email" autocomplete="email" placeholder="邮箱地址" required>
+<button class="primary" disabled>发送登录链接</button>
+</form>
+<button id="merge" hidden>导入本机游客记录</button>
+<button id="logout" hidden>退出登录</button>
+<button id="close">关闭</button>
+</dialog>
+<script type="module">
+const endpoint='https://umdaqdgrtcrwfdjgdpic.supabase.co', publicKey='sb_publishable_qLsXg0LYFZcM4QeUtkLQQA_-AVRdCl2'
+const panel=find('#account'), login=find('#login'), [email,submit]=login.elements
+status('请使用 Supabase 组织成员邮箱。其他用户可继续使用游客模式。')
+const badge=document.createElement('button')
+document.querySelector('header').after(badge)
+badge.textContent='游客 · 登录同步'
+badge.onclick=()=>panel.showModal()
+find('#close').onclick=()=>panel.close()
+function status(message){find('#status').textContent=message}
+if(!endpoint){
+ status('云端尚未配置，当前记录只保存在本机。')
+ login.hidden=true
+}else start().catch(()=>status('无法连接登录服务，请刷新重试。'))
+async function start(){
+ const {createClient}=await import('./supabase.js')
+ const client=createClient(endpoint,publicKey,{auth:{flowType:'pkce',storageKey:'weekly2027-session'}})
+ let owner=null,revision=0,busy=false,dirty=false,timer
+ const guest=data
+ function bind(records){
+  data=records
+  for(const week of weeks)week.items=data['week'+key(week.start)]??=[]
+  render()
+ }
+ function dirtyKey(){return 'seven.pending.'+owner}
+ function schedule(){
+  dirty=true
+  localStorage.setItem(dirtyKey(),JSON.stringify({revision,data}))
+  badge.textContent='等待同步'
+  clearTimeout(timer)
+  timer=setTimeout(sync,500)
+ }
+ async function sync(){
+  if(!owner||busy||modal.open||document.activeElement.tagName==='TEXTAREA'&&!dirty)return
+  busy=true
+  try{
+   const snapshot=JSON.stringify(data)
+   const table=client.from('planner_2027')
+   if(dirty){
+    const payload={owner,revision:revision+1,plans:JSON.parse(snapshot)}
+    const result=await (revision?table.update(payload).eq('owner',owner).eq('revision',revision):table.insert(payload)).select('revision')
+    if(result.error&&result.error.code!=='23505')throw result.error
+    if(result.data?.length){
+     revision++
+     dirty=JSON.stringify(data)!==snapshot
+     if(dirty)schedule()
+     else localStorage.removeItem(dirtyKey())
+    }else{
+     const remote=await client.from('planner_2027').select().eq('owner',owner).single()
+     if(remote.error)throw remote.error
+     merge(remote.data.plans,data)
+     revision=remote.data.revision
+     bind(data)
+     schedule()
+    }
+   }else{
+    const result=await table.select().eq('owner',owner).maybeSingle()
+    if(result.error)throw result.error
+    if(!dirty&&!modal.open&&document.activeElement.tagName!=='TEXTAREA'&&result.data&&result.data.revision>revision){
+     revision=result.data.revision
+     bind(result.data.plans)
+    }
+   }
+   if(!dirty)badge.textContent='已同步 · 账户'
+  }catch{
+   badge.textContent='同步失败 · 点击重试'
+  }finally{busy=false}
+ }
+ function merge(source,target){
+  for(const week of weeks){
+   const day=key(week.start),memo='memo'+day,list=target['week'+day]??=[]
+   for(const task of source['week'+day]||[]){
+    if(!list.some(item=>item.text===task.text&&item.done===task.done))list.push({...task})
+   }
+   if(source[memo]&&!target[memo]?.includes(source[memo]))target[memo]=[target[memo],source[memo]].filter(Boolean).join('\n')
+  }
+ }
+ find('#merge').onclick=()=>{
+  if(confirm('将本浏览器的游客计划和便签合并到当前账户？本机原记录会保留。')){
+   merge(guest,data);bind(data);schedule();panel.close()
+  }
+ }
+ find('#logout').onclick=async()=>{
+  if(dirty||busy){status('请等同步完成后再退出。');return}
+  const result=await client.auth.signOut({scope:'local'})
+  if(result.error)status('退出失败，请重试')
+  else location.reload()
+ }
+ login.onsubmit=async event=>{
+  event.preventDefault()
+  submit.disabled=true
+  try{
+   const address=email.value.trim()
+   const result=await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:'https://phantaciii.github.io/weekly-planner-2027/'}})
+   if(result.error)throw result.error
+   if(result.data.session){location.reload();return}
+   status('请在发起登录的同一个浏览器打开邮件中的链接。')
+  }catch{status('发送失败，请检查是否为组织成员邮箱，或稍后重试。')}
+  finally{submit.disabled=false}
+ }
+ const {data:session}=await client.auth.getSession()
+ if(!session.session){
+  submit.disabled=false
+  client.auth.onAuthStateChange((event,current)=>{if(current&&event==='SIGNED_IN')location.reload()})
+  return
+ }
+ owner=session.session.user.id
+ login.hidden=true
+ status(session.session.user.email)
+ find('#logout').hidden=find('#merge').hidden=false
+ const pending=JSON.parse(localStorage.getItem(dirtyKey())||'null')
+ revision=pending?.revision||0
+ dirty=!!pending
+ saveCloud=schedule
+ modal.close()
+ bind(pending?.data||{})
+ badge.textContent='正在同步'
+ badge.onclick=()=>{panel.showModal();sync()}
+ client.auth.onAuthStateChange((event,current)=>{
+  if(event==='SIGNED_OUT'||current&&current.user.id!==owner)location.reload()
+ })
+ setInterval(()=>{if(!document.hidden)sync()},15000)
+ window.addEventListener('focus',sync)
+ await sync()
+}
+</script>
+</html>
