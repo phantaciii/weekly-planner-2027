@@ -1,26 +1,77 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>七日 · 周计划</title>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 周计划</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:32px 5vw 70px;background:#f7f6ef;color:#203e35;font:16px system-ui,sans-serif}header,nav,footer,.row,h3{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}strong{font-size:21px}small,aside{color:#65776e;font-size:13px}button,input,textarea{font:inherit;color:inherit;border:0;background:transparent;min-width:0}button{cursor:pointer;min-height:44px;border-radius:14px;padding:0 12px}button:hover{background:#edf0df}nav{gap:0}nav button{font-size:22px}#today{font-size:14px;border:1px solid #cdd5c8}
-section{background:#164d40;color:white;border-radius:24px;padding:26px;margin:21px 0;position:relative;overflow:hidden}svg{position:absolute;right:0;bottom:0;height:100%;width:42%}h1{font-size:clamp(23px,4vw,36px);margin:7px 0 15px;position:relative;letter-spacing:-1px}#year{color:#d2ebac;letter-spacing:2px;font-size:13px}progress{display:block;width:48%;height:6px;appearance:none;background:#ffffff35;border:none;border-radius:9px;overflow:hidden;margin-top:10px;accent-color:#d5ef91}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#d5ef91}
-main,#strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}article,aside,dialog{background:white;border:1px solid #e3e5da;border-radius:18px;padding:16px;min-height:195px}article.now{border-color:#679883}h3{font-size:16px;margin:0 0 12px;border-bottom:1px solid #ededeb;padding-bottom:13px}h3 small{margin-left:auto}b{background:#eff1e9;border-radius:11px;padding:6px 10px}.now b,.primary,#strip .active{background:#205a48;color:white}.add{color:#537763;width:100%;border:1px dashed #cad7cc;margin-top:10px;font-size:14px}.edit{flex:1;text-align:left;padding:6px 0;overflow-wrap:anywhere}.done{text-decoration:line-through;color:#87938d}input[type=checkbox]{width:21px;height:21px;accent-color:#205a48;cursor:pointer;flex:none}aside{background:#fff1c8;color:#73592b;font-size:16px}textarea{width:100%;resize:vertical;line-height:1.9;background:repeating-linear-gradient(transparent 0 29px,#e9dcae 29px 30.4px)}dialog{width:min(92%,400px);color:inherit;padding:22px}dialog::backdrop{background:#102f2766}form input{display:block;width:100%;border:1px solid #ccd6ca;border-radius:10px;padding:11px;margin:12px 0 20px}#remove{color:#b33}#strip{display:none}#warning{color:#a33}
-
-.week{background:white;text-align:left;padding:15px;border:1px solid #dce3d9;display:grid;gap:8px}
-.week strong{font-size:17px}.week small{font-size:12px}
-.week strong:after{content:'›';float:right;color:#679883}
-.week.now{background:#e0efcc}
-.week progress{width:100%;background:#e7eee8;height:4px;margin:0}
-.week progress::-webkit-progress-value{background:#478467}
-main.detail{grid-template-columns:2fr 1fr}
-button:disabled{opacity:.35}#summary{position:relative}
-@media(max-width:740px){main{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main.detail{grid-template-columns:1fr}section{padding:19px}svg{width:32%;height:68%}.week{padding:12px}nav button{padding:0 8px}header strong{font-size:17px}body{padding-top:16px}}
+*{box-sizing:border-box}
+:root{--ink:#1a1a1a;--yellow:#ffcc00;--red:#ff3333;--blue:#3366ff;--green:#33cc33;--line:4px solid var(--ink);--shadow:4px 4px 0 var(--ink);--title:Bangers,Impact,"Arial Black","PingFang SC",sans-serif}
+body{margin:auto;max-width:1120px;padding:32px 48px 64px;color:var(--ink);background:white;font:15px/1.55 "Comic Neue","Comic Sans MS","Segoe UI",sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px}header,footer{justify-content:space-between}
+button,input,textarea,dialog{color:inherit;font:inherit;min-width:0;background:white;border:var(--line);border-radius:0}
+button{cursor:pointer;min-height:44px;font-weight:700;box-shadow:var(--shadow);padding:8px 16px;transition:transform 100ms;text-transform:uppercase}
+button:disabled{opacity:.55;cursor:default;box-shadow:none}
+button:enabled:hover{background:var(--yellow);transform:scale(1.05) rotate(1deg);z-index:2}
+button:enabled:active{transform:translate(4px,4px);box-shadow:none}
+:focus-visible{outline:3px dashed var(--blue);outline-offset:4px}
+#prev,#next{font:700 24px/1 var(--title);width:44px;padding:0}
+.primary,.add{font-size:18px;letter-spacing:.08em;padding:14px 28px}
+section{margin:24px 0;position:relative;isolation:isolate;display:grid;align-content:center;justify-items:start;padding:24px 32px;border:var(--line);box-shadow:var(--shadow)}
+section:before,.week:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(var(--ink) 1px,transparent 1px) 0 0/6px 6px;opacity:.12}
+svg{position:absolute;right:1%;height:96%;top:2%;width:31%;z-index:-1}
+#year{background:var(--ink);color:white;letter-spacing:.08em;font-weight:700;padding:2px 12px;transform:rotate(-2deg)}
+h1{font:italic 1000 56px/1.1 var(--title);letter-spacing:.02em;color:var(--yellow);-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px var(--ink);margin:8px 0 24px;transform:rotate(-2deg);text-transform:uppercase}
+#summary{position:absolute;right:31%;top:16%;background:white;border:3px solid;border-radius:24px;padding:20px;font-weight:bold;box-shadow:var(--shadow)}
+#summary:before,#summary:after{content:"";position:absolute;right:10px;bottom:-22px;border:12px solid transparent;border-top:20px solid var(--ink);border-bottom:0;transform:skewX(30deg)}
+#summary:after{bottom:-15px;border-top-color:white}
+progress{appearance:none;display:block;background:white;border:3px solid var(--ink);width:60%;height:16px}
+progress::-webkit-progress-bar{background:white}progress::-webkit-progress-value{background:var(--red)}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:var(--line);padding-top:16px}
+.week{position:relative;isolation:isolate;display:grid;justify-items:center;gap:4px;padding:16px 4px;font-size:15px}
+.week:before{clip-path:polygon(62% 0,100% 0,100% 55%)}
+.week strong,h3,aside strong,dialog strong{font:italic 900 28px/1.1 var(--title)}
+.week small{font-size:13px;line-height:1.3}
+.week progress{width:80%;height:10px;border-width:2px}
+.week.now,.week.now:hover:enabled{background:var(--yellow)}
+.week.complete,.week.complete:hover:enabled{background:var(--blue);color:white}
+.week.complete progress::-webkit-progress-value{background:var(--green)}
+.week.complete strong{text-shadow:2px 2px var(--ink)}
+main.detail{grid-template-columns:2fr 1fr;align-items:start}
+article,aside,dialog{padding:24px;box-shadow:var(--shadow);border:var(--line);min-width:0}
+aside{background:var(--yellow)}
+h3,aside strong,dialog strong{display:table;margin:0 0 16px;border-bottom:4px solid var(--red)}
+.row{border-bottom:2px dashed;padding:8px 0}
+.edit{flex:1;text-align:left;overflow-wrap:anywhere;box-shadow:none;border:none;padding:8px}
+.done{text-decoration:line-through;color:#595959}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.add{margin-top:16px}
+textarea,form input{display:block;width:100%;padding:12px;font-size:16px;resize:vertical}
+form input{margin:16px 0}
+dialog{width:min(92%,440px);overflow-wrap:anywhere}
+dialog::backdrop{background:#1a1a1a99}
+#account button{margin:4px 8px 8px 0}
+#remove,#warning{color:#a41515}
+@media(max-width:1000px){#summary{position:relative;right:auto;top:auto;padding:6px 14px;margin-bottom:12px}#summary:before,#summary:after{bottom:1px;right:-17px;transform:rotate(-45deg)}#summary:after{right:-11px}h1{font-size:40px;margin-bottom:16px}}
+@media(max-width:820px){body{padding:16px 20px 48px}main.detail{grid-template-columns:1fr}section{padding:16px}h1{font-size:clamp(24px,5vw,40px)}.week strong{font-size:20px}}
+@media(max-width:510px){
+body{padding:12px 12px 48px 8px}
+nav,header,footer{gap:8px}button{padding:6px;font-size:13px}
+header{flex-wrap:wrap}header>button{margin-left:auto}
+section{margin:16px 0;padding:12px}
+#summary,#year{font-size:12px}
+h1{font-size:clamp(19px,5.9vw,30px);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px var(--ink)}
+main{gap:8px}
+.week{padding:10px 0}.week strong{font-size:clamp(13px,4vw,18px)}
+.week small{font-size:clamp(10px,2.9vw,13px);letter-spacing:-.4px}
+.week progress{height:8px}
+article,aside,dialog{padding:16px}
+.primary,.add{padding:10px 14px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:enabled:is(:hover,:active){transform:none}}
 </style>
-<header><strong>七日 · 周计划</strong><nav><button id="prev" aria-label="上一周">‹</button><button id="today">全年总览</button><button id="next" aria-label="下一周">›</button></nav></header>
-<section><svg viewBox="0 0 360 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="261" cy="82" r="44" fill="#ffcf74"/><path fill="#80ad86" d="M0 170Q90 45 200 119T360 65V170"/><path fill="#458069" d="M0 170Q90 170 215 110T360 96V170"/><path fill="#acd390" d="M0 170Q100 85 237 141T360 120V170"/><path fill="none" stroke="#fffbd9" stroke-width="3" d="M145 48q10 -2 15 7q4 -10 15 -11M186 31q7 -1 11 5q4 -8 11 -8"/></svg>
-<div id="year"></div><h1></h1><div id="summary"></div><progress max="1" value="0"></progress></section>
+<header><nav><button id="prev" aria-label="上一周">‹</button><button id="today">全年总览</button><button id="next" aria-label="下一周">›</button></nav></header>
+<section><svg viewBox="0 0 200 160" aria-hidden="true"><g stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round"><path fill="#ff3333" d="M5 78L42 64 19 23 70 43 87 3 111 39 154 9 146 47 195 41 166 77 195 109 147 107 153 151 113 123 84 157 72 120 17 140 39 99Z"/><path fill="#ffcc00" d="M95 17L112 56 161 55 126 87 139 135 96 108 54 132 66 86 33 56 80 57Z"/><path d="M80 69v10m23-10 10 5-10 5M84 89q10 14 20 0" stroke-linecap="round" fill="none"/></g></svg>
+<div id="year"></div><h1 tabindex="-1"></h1><div id="summary" role="status"></div><progress max="1" value="0"></progress></section>
 <p id="warning" hidden>浏览器无法保存，当前更改仅在本页有效。</p>
 <main></main>
-<dialog><form><strong id="title"></strong><input id="task" required maxlength="180" placeholder="想完成什么？" aria-label="计划内容"><footer><button type="button" id="remove">删除</button><div><button type="button" id="cancel">取消</button><button class="primary">保存</button></div></footer></form></dialog>
+<dialog aria-labelledby="title"><form><strong id="title"></strong><input id="task" required maxlength="180" placeholder="想完成什么？" aria-label="计划内容"><footer><button type="button" id="remove">删除</button><div><button type="button" id="cancel">取消</button><button class="primary">保存</button></div></footer></form></dialog>
 <script>
 const find=selector=>document.querySelector(selector), modal=find('dialog'), field=find('#task')
 const pad=num=>String(num).padStart(2,'0')
@@ -42,7 +93,7 @@ const weeks=Array.from({length:52},(_,index)=>{
 })
 function edit(index){
  position=index
- field.value=index==null?'':weeks[selected].items[index].text
+ field.setAttribute('aria-label','计划内容');field.value=index==null?'':weeks[selected].items[index].text
  find('#title').textContent=weeks[selected].title+(index==null?' · 添加计划':' · 编辑计划')
  find('#remove').hidden=index==null
  modal.showModal();field.focus()
@@ -60,11 +111,14 @@ find('form').onsubmit=event=>{
 }
 function openWeek(index){
  if(selected===null)offset=scrollY
+ const previous=selected
  selected=index
  render()
+ ;(index===null?find("main").children[previous]:find("h1"))?.focus({preventScroll:true})
  scrollTo(0,index===null?offset:0)
 }
 const count=items=>items.filter(item=>item.done).length
+const completion=(done,total)=>'完成度 '+(total&&done===total?100:Math.min(99,Math.round(100*done/(total||1))))+'%'
 function render(){
  const home=selected===null,week=weeks[selected]
  const board=find('main')
@@ -76,18 +130,21 @@ function render(){
  const current=weeks.findIndex(entry=>new Date()>=entry.start&&new Date()<shift(entry.start,7))
  find('#today').textContent=home?(current<0?'进入第 1 周':'进入本周'):'全年总览'
  find('#today').onclick=()=>openWeek(home?Math.max(current,0):null)
- find('#year').textContent=home?'2027   /   52 WEEKS':'2027   /   '+week.title
+ find('#year').textContent=home?'52 WEEKS !':'2027   /   '+week.title
  find('h1').textContent=home?'2027 周计划':week.range
  const items=home?weeks.flatMap(entry=>entry.items):week.items
  const finished=count(items)
- find('#summary').textContent=(home?'全年':'本周')+'已完成  '+finished+' / '+items.length
+ find('#summary').textContent=(home?'全年':'本周')+completion(finished,items.length)
+ find('progress').setAttribute('aria-label',find('#summary').textContent)
  find('progress').value=finished/(items.length||1)
  if(home){
   weeks.forEach((entry,index)=>{
    const card=document.createElement('button')
-   card.className='week'+(index===current?' now':'')
    const total=entry.items.length,done=count(entry.items)
-   card.innerHTML='<strong>'+entry.title+(index===current?' · 本周':'')+'</strong><small>'+entry.range+'</small><progress max="'+(total||1)+'" value="'+done+'"></progress><small>'+(total?'已完成 '+done+' / '+total:'暂无计划')+'</small>'
+   card.className='week'+(total>0&&done===total?' complete':index===current?' now':'')
+   if(index===current)card.setAttribute('aria-current','date')
+   const compact=entry.range.replaceAll('月','/').replaceAll('日','').replace(' – ','–')
+   card.innerHTML='<strong>'+entry.title+'</strong><small>'+compact+'</small><progress aria-hidden="true" max="'+(total||1)+'" value="'+done+'"></progress><small>'+completion(done,total)+'</small>'
    card.onclick=()=>openWeek(index)
    board.append(card)
   })
@@ -104,6 +161,7 @@ function render(){
  button.textContent=item.text;button.classList.toggle('done',item.done);button.onclick=()=>edit(number)
  card.append(row)
  })
+ if(!items.length)card.insertAdjacentHTML('beforeend','<p>这周想完成什么？</p>')
  const add=document.createElement('button');add.className='add';add.textContent='＋ 添加计划';add.onclick=()=>edit()
  card.append(add);board.append(card)
 
@@ -118,11 +176,11 @@ find('#prev').onclick=()=>openWeek(selected-1)
 find('#next').onclick=()=>openWeek(selected+1)
 render()
 </script>
-<dialog id="account">
+<dialog id="account" aria-label="同步周计划">
 <strong>同步周计划</strong>
 <p id="status" role="status"></p>
 <form id="login">
-<input type="email" autocomplete="email" placeholder="邮箱地址" required>
+<input aria-label="邮箱地址" type="email" autocomplete="email" placeholder="邮箱地址" required>
 <button class="primary" disabled>发送登录链接</button>
 </form>
 <button id="merge" hidden>导入本机游客记录</button>
@@ -134,7 +192,7 @@ const endpoint='https://umdaqdgrtcrwfdjgdpic.supabase.co', publicKey='sb_publish
 const panel=find('#account'), login=find('#login'), [email,submit]=login.elements
 status('请使用 Supabase 组织成员邮箱。其他用户可继续使用游客模式。')
 const badge=document.createElement('button')
-document.querySelector('header').after(badge)
+document.querySelector('header').append(badge)
 badge.textContent='游客 · 登录同步'
 badge.onclick=()=>panel.showModal()
 find('#close').onclick=()=>panel.close()
@@ -219,7 +277,7 @@ async function start(){
  }
  login.onsubmit=async event=>{
   event.preventDefault()
-  submit.disabled=true
+  submit.disabled=true;submit.textContent='发送中…'
   try{
    const address=email.value.trim()
    const result=await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:'https://phantaciii.github.io/weekly-planner-2027/'}})
@@ -227,7 +285,7 @@ async function start(){
    if(result.data.session){location.reload();return}
    status('请在发起登录的同一个浏览器打开邮件中的链接。')
   }catch{status('发送失败，请检查是否为组织成员邮箱，或稍后重试。')}
-  finally{submit.disabled=false}
+  finally{submit.disabled=false;submit.textContent='发送登录链接'}
  }
  const {data:session}=await client.auth.getSession()
  if(!session.session){
